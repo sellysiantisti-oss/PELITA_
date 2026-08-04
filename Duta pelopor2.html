@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PELITA - Pelopor Lalu Lintas</title>
+    
+    <!-- Google Font & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- ==========================================================================
+       GAYA BUSANA / CSS (STYLE)
+       ========================================================================== -->
+    <style>
+        :root {
+            --primary: #FF5722;     /* Oranye Semangat */
+            --secondary: #00BCD4;   /* Sian/Biru Cerah */
+            --accent: #FFEB3B;      /* Kuning Cerah */
+            --success: #4CAF50;     /* Hijau */
+            --danger: #F44336;      /* Merah */
+            --dark: #1E293B;        /* Dark Slate */
+            --light: #F8FAFC;       /* Off-White */
+            --shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.25s ease-in-out;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* --- Header & Navigasi --- */
+        header {
+            background: linear-gradient(135deg, var(--dark), #0F172A);
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .admin-btn {
+            background-color: #334155;
+        }
+
+        .user-badge-mini {
+            background: rgba(255,255,255,0.1);
+            padding: 0.4rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            display: flex;
+            gap: 1rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* --- Kontainer Halaman --- */
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            min-height: 80vh;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s forwards;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 1. Beranda & Animasi Jalan Raya --- */
+        .hero-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero-section h1 {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .slogan {
+            font-size: 1.2rem;
+            color: #64748B;
+            font-style: italic;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #E64A19);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 87, 34, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-secondary:hover {
+            background: #00838F;
+        }
+
+        /* Visual Stage Jalan Raya */
+        .road-container {
+            width: 100%;
+            height: 250px;
+            background: #475569;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border: 4px solid #334155;
+        }
+
+        .sidewalk {
+            height: 35px;
+            background: repeating-linear-gradient(90deg, #CBD5E1, #CBD5E1 30px, #94A3B8 30px, #94A3B8 60px);
+            width: 100%;
+        }
+
+        .sidewalk-top { position: absolute; top: 0; }
+        .sidewalk-bottom { position: absolute; bottom: 0; }
+
+        .road {
+            position: absolute;
+            top: 35px;
+            bottom: 35px;
+            width: 100%;
+            background: #1E293B;
+        }
+
+        .lane-divider {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            height: 4px;
+            background: repeating-linear-gradient(90deg, #FFF, #FFF 20px, transparent 20px, transparent 40px);
+        }
+
+        .zebra-cross {
+            position: absolute;
+            left: 40%;
+            width: 70px;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, #FFF, #FFF 15px, transparent 15px, transparent 30px);
+        }
+
+        .traffic-light-container {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            background: #000;
+            padding: 5px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        .light {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #444;
+        }
+
+        .light.red.active { background: #FF0000; box-shadow: 0 0 10px #FF0000; }
+        .light.yellow.active { background: #FFD700; box-shadow: 0 0 10px #FFD700; }
+        .light.green.active { background: #00FF00; box-shadow: 0 0 10px #00FF00; }
+
+        .vehicle {
+            position: absolute;
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .car {
+            top: 20px;
+            animation: moveCar 6s linear infinite;
+            color: #38BDF8;
+        }
+
+        .motorcycle {
+            bottom: 20px;
+            animation: moveMotor 4s linear infinite;
+            color: #F43F5E;
+        }
+
+        .pedestrian {
+            position: absolute;
+            left: 42%;
+            font-size: 1.5rem;
+            color: #FFF;
+            animation: crossStreet 8s ease-in-out infinite;
+        }
+
+        @keyframes moveCar {
+            0% { left: -10%; }
+            100% { left: 110%; }
+        }
+
+        @keyframes moveMotor {
+            0% { left: -10%; }
+            100% { left: 110%; }
+        }
+
+        @keyframes crossStreet {
+            0%, 100% { top: 0px; }
+            50% { top: 120px; }
+        }
+
+        /* --- 2. Halaman Edukasi Cards --- */
+        .section-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--dark);
+            font-size: 2rem;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+            border-top: 5px solid var(--primary);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* --- 3. Halaman Kuis --- */
+        .quiz-container {
+            background: white;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        #player-name-input {
+            width: 100%;
+            padding: 0.8rem;
+            margin: 1rem 0;
+            border: 2px solid #CBD5E1;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #64748B;
+        }
+
+        .question {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+        }
+
+        .option-btn {
+            background: #F1F5F9;
+            border: 2px solid #E2E8F0;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .option-btn:hover {
+            background: #E2E8F0;
+        }
+
+        .option-btn.correct {
+            background: #DCFCE7;
+            border-color: var(--success);
+            color: #15803D;
+            animation: bounce 0.4s;
+        }
+
+        .option-btn.wrong {
+            background: #FEE2E2;
+            border-color: var(--danger);
+            color: #B91C1C;
+            animation: shake 0.4s;
+        }
+
+        .feedback-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .feedback-box.correct-bg { background: #DCFCE7; color: #15803D; }
+        .feedback-box.wrong-bg { background: #FEE2E2; color: #B91C1C; }
+
+        /* --- 4. Halaman Simulasi --- */
+        .sim-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .sim-scenario {
+            background: #334155;
+            height: 250px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .traffic-light-interactive {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #000;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .sim-road {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background: #1E293B;
+        }
+
+        .sim-car-obj {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 2.5rem;
+            color: var(--accent);
+            transition: all 0.5s linear;
+        }
+
+        .sim-pedestrian-obj {
+            position: absolute;
+            bottom: 20px;
+            right: 80px;
+            font-size: 2rem;
+            color: #FFF;
+        }
+
+        .sim-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        /* --- 5 & 6. Table Style (Leaderboard & Admin) --- */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-top: 1rem;
+        }
+
+        .styled-table th, .styled-table td {
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .styled-table th {
+            background: var(--dark);
+            color: white;
+        }
+
+        .styled-table tr:nth-child(even) {
+            background: #F8FAFC;
+        }
+
+        /* --- Modal --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: fadeIn 0.3s;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 15px; top: 10px;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+
+        /* Keyframe Animasi Ekstra */
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* --- Responsif Mobile --- */
+        @media (max-width: 768px) {
+            .nav-container { flex-direction: column; }
+            .hero-section h1 { font-size: 2rem; }
+            .sim-display { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Navigasi Utama -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fa-solid fa-traffic-light"></i> PELITA
+            </div>
+            <nav id="nav-menu">
+                <button class="nav-link active" onclick="switchPage('beranda')"><i class="fa-solid fa-house"></i> Beranda</button>
+                <button class="nav-link" onclick="switchPage('edukasi')"><i class="fa-solid fa-book-open"></i> Edukasi</button>
+                <button class="nav-link" onclick="switchPage('kuis')"><i class="fa-solid fa-gamepad"></i> Kuis</button>
+                <button class="nav-link" onclick="switchPage('simulasi')"><i class="fa-solid fa-car"></i> Simulasi</button>
+                <button class="nav-link" onclick="switchPage('leaderboard')"><i class="fa-solid fa-trophy"></i> Leaderboard</button>
+                <button class="nav-link admin-btn" onclick="switchPage('admin')"><i class="fa-solid fa-user-shield"></i> Admin</button>
+            </nav>
+            <div class="user-badge-mini" id="mini-badge">
+                <span id="player-level-tag">Level: Pemula</span>
+                <span id="player-score-tag">Skor: 0</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. HALAMAN BERANDA -->
+        <section id="page-beranda" class="page active">
+            <div class="hero-section">
+                <h1>PELITA – Pelopor Lalu Lintas</h1>
+                <p class="slogan">"Bangga tertib lalu lintas, patuhi aturan cermin remaja unggul"</p>
+                <button class="btn-primary" onclick="switchPage('edukasi')"><i class="fa-solid fa-rocket"></i> Mulai Sekarang</button>
+            </div>
+
+            <!-- Animasi Jalan Raya / Interactive Stage -->
+            <div class="road-container">
+                <div class="sky"></div>
+                <div class="sidewalk sidewalk-top"></div>
+                <div class="road">
+                    <div class="lane-divider"></div>
+                    <div class="zebra-cross"></div>
+                    <div class="traffic-light-container" id="home-traffic-light">
+                        <div class="light red active"></div>
+                        <div class="light yellow"></div>
+                        <div class="light green"></div>
+                    </div>
+                    <!-- Kendaraan Bergerak -->
+                    <div class="vehicle car"><i class="fa-solid fa-car-side"></i></div>
+                    <div class="vehicle motorcycle"><i class="fa-solid fa-motorcycle"></i></div>
+                    <div class="pedestrian"><i class="fa-solid fa-person-walking"></i></div>
+                </div>
+                <div class="sidewalk sidewalk-bottom"></div>
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN EDUKASI -->
+        <section id="page-edukasi" class="page">
+            <h2 class="section-title"><i class="fa-solid fa-graduation-cap"></i> Materi Edukasi Lalu Lintas</h2>
+            <div class="grid-cards">
+                
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-signs-post"></i></div>
+                    <h3>Rambu-Rambu Lalu Lintas</h3>
+                    <p>Mengenal rambu Peringatan (Kuning), Larangan (Merah), Perintah (Biru), dan Petunjuk (Hijau).</p>
+                    <button class="btn-secondary" onclick="openModal('rambu')">Pelajari</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-traffic-light"></i></div>
+                    <h3>Arti Lampu Lalu Lintas</h3>
+                    <p>Merah = Berhenti, Kuning = Bersiap/Hati-hati, Hijau = Jalan. Wajib dipatuhi semua pengendara!</p>
+                    <button class="btn-secondary" onclick="openModal('lampu')">Pelajari</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-hard-hat"></i></div>
+                    <h3>Penggunaan Helm Standar (SNI)</h3>
+                    <p>Helm melindungi kepala dari benturan fatal. Wajib diklik sampai berbunyi 'Klik'!</p>
+                    <button class="btn-secondary" onclick="openModal('helm')">Pelajari</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-person-walking-with-cane"></i></div>
+                    <h3>Tata Cara Menyeberang Jalan</h3>
+                    <p>Gunakan Zebra Cross atau JPO. Selalu ingat rumus 4T: Tengok Kanan, Tengok Kiri, Tengok Kanan Lagi, Menyeberang!</p>
+                    <button class="btn-secondary" onclick="openModal('menyeberang')">Pelajari</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-handshake"></i></div>
+                    <h3>Etika Berlalu Lintas</h3>
+                    <p>Menghargai sesama pengguna jalan, memberi jalan pada ambulans, dan tidak membunyikan klakson sembarangan.</p>
+                    <button class="btn-secondary" onclick="openModal('etika')">Pelajari</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                    <h3>Larangan Menggunakan HP</h3>
+                    <p>Fokus mengemudi terganggu hingga 400% saat mengetik pesan di HP. Sangat berbahaya!</p>
+                    <button class="btn-secondary" onclick="openModal('hp')">Pelajari</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3>Pentingnya Mematuhi Aturan</h3>
+                    <p>Peraturan dibuat bukan untuk membatasi, tapi untuk menyelamatkan nyawa Anda dan orang lain.</p>
+                    <button class="btn-secondary" onclick="openModal('penting')">Pelajari</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                    <h3>UU No. 22 Tahun 2009 & Pasal</h3>
+                    <p>Daftar pasal penting mengenai Helm (Pasal 291), SIM (Pasal 281), HP (Pasal 283), dan Sabuk Pengaman.</p>
+                    <button class="btn-secondary" onclick="openModal('pasal')">Pelajari</button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. HALAMAN GAME KUIS -->
+        <section id="page-kuis" class="page">
+            <div class="quiz-container">
+                <div id="quiz-start">
+                    <h2><i class="fa-solid fa-brain"></i> Uji Pengetahuan Lalu Lintasmu</h2>
+                    <p>Jawab 10 pertanyaan dengan benar! Dapatkan +10 poin untuk setiap jawaban tepat.</p>
+                    <input type="text" id="player-name-input" placeholder="Masukkan Nama Kamu..." required>
+                    <button class="btn-primary" onclick="startQuiz()">Mulai Kuis!</button>
+                </div>
+
+                <div id="quiz-body" class="hidden">
+                    <div class="quiz-header">
+                        <span id="quiz-progress">Pertanyaan 1 dari 10</span>
+                        <span id="quiz-score">Skor: 0</span>
+                    </div>
+                    <div id="question-text" class="question">Judul Pertanyaan?</div>
+                    <div id="options-container" class="options-grid"></div>
+                    <div id="quiz-feedback" class="feedback-box hidden"></div>
+                    <button id="next-btn" class="btn-primary hidden" onclick="nextQuestion()">Pertanyaan Selanjutnya</button>
+                </div>
+
+                <div id="quiz-result" class="hidden text-center">
+                    <h2><i class="fa-solid fa-award"></i> Kuis Selesai!</h2>
+                    <div class="final-score" id="final-score-text" style="font-size: 3rem; font-weight:800; color:var(--primary);">0</div>
+                    <p id="badge-earned-text">Badge Didapat: Pemula</p>
+                    <br>
+                    <button class="btn-primary" onclick="resetQuiz()">Ulangi Kuis</button>
+                    <button class="btn-secondary" onclick="switchPage('leaderboard')">Lihat Leaderboard</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. HALAMAN SIMULASI LALU LINTAS -->
+        <section id="page-simulasi" class="page">
+            <h2 class="section-title"><i class="fa-solid fa-vr-cardboard"></i> Simulasi Tindakan Lalu Lintas</h2>
+            <p class="text-center">Pilih tindakan paling bijak sesuai dengan kondisi lalu lintas saat ini!</p>
+            <br>
+            <div class="sim-display">
+                <div class="sim-scenario" id="sim-scenario-box">
+                    <div class="traffic-light-interactive" id="sim-light">
+                        <div class="light red" id="sim-red"></div>
+                        <div class="light yellow" id="sim-yellow"></div>
+                        <div class="light green" id="sim-green"></div>
+                    </div>
+                    <div class="sim-road">
+                        <div id="sim-car" class="sim-car-obj"><i class="fa-solid fa-car-side"></i></div>
+                        <div id="sim-pedestrian" class="sim-pedestrian-obj hidden"><i class="fa-solid fa-person-walking"></i></div>
+                    </div>
+                </div>
+                <div class="sim-controls">
+                    <h3 id="sim-question">Lampu berwarna MERAH di depanmu. Apa yang harus kamu lakukan?</h3>
+                    <div class="sim-options" id="sim-options-box">
+                        <!-- Pilihan tombol aksi simulasi -->
+                    </div>
+                    <div id="sim-feedback" class="feedback-box hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. HALAMAN LEADERBOARD -->
+        <section id="page-leaderboard" class="page">
+            <h2 class="section-title"><i class="fa-solid fa-trophy"></i> Papan Peringkat (Leaderboard)</h2>
+            <div class="table-responsive">
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Peringkat</th>
+                            <th>Nama Pemain</th>
+                            <th>Skor</th>
+                            <th>Badge / Level</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-tbody">
+                        <!-- Data otomatis diisi oleh JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 6. HALAMAN DASHBOARD ADMIN -->
+        <section id="page-admin" class="page">
+            <h2 class="section-title"><i class="fa-solid fa-user-shield"></i> Dashboard Admin Sederhana</h2>
+            <p class="text-center">Data aktivitas seluruh pengguna yang terdaftar di sistem PELITA.</p>
+
+            <div class="table-responsive">
+                <table class="styled-table admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Skor</th>
+                            <th>Level</th>
+                            <th>Benar</th>
+                            <th>Salah</th>
+                            <th>Waktu Bermain</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-tbody">
+                        <!-- Data admin diisi otomatis JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Detail Edukasi -->
+    <div id="edu-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 id="modal-title">Judul Edukasi</h2>
+            <br>
+            <div id="modal-body">Isi Edukasi...</div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 1.5rem; background: var(--dark); color: white; margin-top: 2rem;">
+        <p>&copy; 2026 PELITA - Pelopor Lalu Lintas. Dikembangkan untuk Edukasi Keselamatan Berkendara Remaja.</p>
+    </footer>
+
+    <!-- ==========================================================================
+       LOGIKA PROGRAM / JAVASCRIPT (SCRIPT)
+       ========================================================================== -->
+    <script>
+        // --- STATE GLOBAL APLIKASI ---
+        let currentUser = {
+            nama: "Pengunjung",
+            skor: 0,
+            benar: 0,
+            salah: 0,
+            level: "Pemula",
+            waktuMulai: null
+        };
+
+        // Database Papan Peringkat awal
+        let leaderboardData = [
+            { nama: "Budi Pelopor", skor: 100, level: "Duta Keselamatan Lalu Lintas" },
+            { nama: "Siti Tertib", skor: 80, level: "Pelopor Lalu Lintas" },
+            { nama: "Andi Helm", skor: 50, level: "Pelopor Keselamatan" }
+        ];
+
+        // Database Aktivitas Admin awal
+        let adminUserData = [
+            { nama: "Budi Pelopor", skor: 100, level: "Duta Keselamatan Lalu Lintas", benar: 10, salah: 0, waktu: "2 Menit" },
+            { nama: "Siti Tertib", skor: 80, level: "Pelopor Lalu Lintas", benar: 8, salah: 2, waktu: "3 Menit" }
+        ];
+
+        // --- Web Audio API Synthesizer (Efek Suara Tanpa File Eksternal) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                // Nada Ceria Lucu (Melodi Arpeggio)
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.3); // A5
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                // Suara Klakson Nyaring (Sawtooth Osc)
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.5);
+            }
+        }
+
+        // --- NAVIGASI HALAMAN ---
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            
+            const activeNav = Array.from(document.querySelectorAll('.nav-link'))
+                .find(btn => btn.getAttribute('onclick').includes(pageId));
+            if (activeNav) activeNav.classList.add('active');
+
+            if(pageId === 'leaderboard') renderLeaderboard();
+            if(pageId === 'admin') renderAdminDashboard();
+            if(pageId === 'simulasi') loadSimulationScenario();
+        }
+
+        // --- DATA & MODAL EDUKASI ---
+        const eduData = {
+            rambu: {
+                title: "Rambu-Rambu Lalu Lintas",
+                content: "<b>1. Rambu Peringatan (Kuning):</b> Memberi peringatan bahaya di depan.<br><b>2. Rambu Larangan (Merah):</b> Melarang tindakan tertentu (Contoh: Dilarang Parkir).<br><b>3. Rambu Perintah (Biru):</b> Wajib dipatuhi (Contoh: Wajib Belok Kiri).<br><b>4. Rambu Petunjuk (Hijau):</b> Petunjuk arah jalan."
+            },
+            lampu: {
+                title: "Arti Lampu Lalu Lintas",
+                content: "<b>Merah:</b> Kendaraan wajib berhenti total di belakang garis stop.<br><b>Kuning:</b> Bersiap berhenti atau melambat (bukan makin kencang!).<br><b>Hijau:</b> Kendaraan berjalan dengan aman."
+            },
+            helm: {
+                title: "Penggunaan Helm SNI",
+                content: "Helm ber-SNI (Standar Nasional Indonesia) melindungi tempurung kepala dari cedera benturan berat. Pastikan tali pengikat dikunci hingga berbunyi 'KLIK'!"
+            },
+            menyeberang: {
+                title: "Tata Cara Menyeberang Jalan (4T)",
+                content: "<b>1. Tunggu</b> di trotoar/zebra cross.<br><b>2. Tengok Kanan</b> melihat kendaraan.<br><b>3. Tengok Kiri</b> memastikan aman.<br><b>4. Tengok Kanan Lagi</b>, lalu menyeberang dengan tenang (Jangan berlari)."
+            },
+            etika: {
+                title: "Etika Berlalu Lintas",
+                content: "Gunakan lampu sein sebelum berbelok, beri jalan untuk ambulans/pemadam kebakaran, dan hargai pejalan kaki di zebra cross."
+            },
+            hp: {
+                title: "Larangan Menggunakan HP",
+                content: "Menggunakan HP saat berkendara memecah konsentrasi mata dan otak. Risiko kecelakaan meningkat hingga 4 kali lipat!"
+            },
+            penting: {
+                title: "Pentingnya Mematuhi Peraturan",
+                content: "Keselamatan adalah prioritas utama. Kedisiplinan lalu lintas mencerminkan kedewasaan dan keunggulan karakter remaja."
+            },
+            pasal: {
+                title: "Peraturan LLAJ & Pasal-Pasalnya",
+                content: "<b>UU No. 22 Tahun 2009:</b><br>- <b>Pasal 281:</b> Tidak punya SIM (Denda maks 1 Juta).<br>- <b>Pasal 291:</b> Tidak pakai Helm SNI (Denda maks 250rb).<br>- <b>Pasal 283:</b> Mengemudi terganggu HP (Denda maks 750rb)."
+            }
+        };
+
+        function openModal(key) {
+            document.getElementById('modal-title').innerText = eduData[key].title;
+            document.getElementById('modal-body').innerHTML = eduData[key].content;
+            document.getElementById('edu-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('edu-modal').style.display = 'none';
+        }
+
+        // --- GAME KUIS LALU LINTAS (10 PERTANYAAN) ---
+        const quizData = [
+            { q: "Apa arti dari lampu lalu lintas berwarna kuning?", opt: ["Jalan secepatnya", "Bersiap/Hati-hati", "Berhenti total", "Boleh belok kiri langsung"], ans: 1, edu: "Lampu kuning berarti bersiap berhenti atau berhati-hati, bukan menambah kecepatan!" },
+            { q: "Helm yang aman untuk berkendara motor adalah yang berstandar...", opt: ["International", "SNI", "Lokal", "Tanpa standar"], ans: 1, edu: "Wajib menggunakan helm ber-SNI untuk perlindungan maksimal." },
+            { q: "Pasal berapa dalam UU No. 22/2009 yang mengatur kewajiban pakai Helm SNI?", opt: ["Pasal 281", "Pasal 291", "Pasal 283", "Pasal 290"], ans: 1, edu: "Pasal 291 mengatur sanksi bagi pengemudi motor yang tidak berhelm SNI." },
+            { q: "Tempat aman utama untuk menyeberang jalan bagi pejalan kaki adalah...", opt: ["Zebra Cross & JPO", "Di mana saja", "Di tikungan jalan", "Di antara mobil berhenti"], ans: 0, edu: "Selalu gunakan Zebra Cross atau Jembatan Penyeberangan Orang (JPO)." },
+            { q: "Apa dampak dari menggunakan HP saat mengendarai kendaraan?", opt: ["Makin keren", "Mengurangi fokus & rawan kecelakaan", "Tidak ada dampak", "Menghemat waktu"], ans: 1, edu: "HP memecah fokus pengemudi dan sangat memicu kecelakaan fatal!" },
+            { q: "Rambu lalu lintas berwarna dasar Merah mengisyaratkan...", opt: ["Petunjuk jalan", "Larangan", "Peringatan", "Perintah"], ans: 1, edu: "Rambu Merah berarti Larangan keras (seperti dilarang masuk/parkir)." },
+            { q: "Tindakan yang benar saat mendengar suara Sirine Ambulans di belakang adalah...", opt: ["Meningkatkan kecepatan", "Pindah jalur dan memberi jalan", "Menghalangi jalan", "Berhenti mendadak di tengah"], ans: 1, edu: "Ambulans adalah kendaraan prioritas utama yang harus diberi jalan." },
+            { q: "Rumus 4T saat menyeberang jalan adalah...", opt: ["Tengok Kanan, Kiri, Kanan, Tembus", "Tunggu, Tengok Kanan, Tengok Kiri, Tengok Kanan Lagi", "Tancap Gas, Tanpa Lihat", "Tengok Belakang, Depan"], ans: 1, edu: "4T: Tunggu, Tengok Kanan, Tengok Kiri, Tengok Kanan lagi!" },
+            { q: "Usia minimal untuk mendapatkan SIM C (Sepeda Motor) di Indonesia adalah...", opt: ["15 Tahun", "17 Tahun", "20 Tahun", "12 Tahun"], ans: 1, edu: "Usia resmi memiliki SIM C adalah 17 Tahun." },
+            { q: "Siapakah Pelopor Keselamatan Lalu Lintas itu?", opt: ["Polisi saja", "Orang tua saja", "Kita semua yang tertib aturan", "Pengemudi profesional"], ans: 2, edu: "Setiap pengguna jalan, termasuk remaja, adalah pelopor keselamatan!" }
+        ];
+
+        let currentQIdx = 0;
+
+        function startQuiz() {
+            const nameInput = document.getElementById('player-name-input').value;
+            if (!nameInput) {
+                alert("Harap masukkan nama Anda terlebih dahulu!");
+                return;
+            }
+            currentUser.nama = nameInput;
+            currentUser.skor = 0;
+            currentUser.benar = 0;
+            currentUser.salah = 0;
+            currentUser.waktuMulai = new Date();
+            currentQIdx = 0;
+
+            document.getElementById('quiz-start').classList.add('hidden');
+            document.getElementById('quiz-body').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = quizData[currentQIdx];
+            document.getElementById('quiz-progress').innerText = `Pertanyaan ${currentQIdx + 1} dari ${quizData.length}`;
+            document.getElementById('quiz-score').innerText = `Skor: ${currentUser.skor}`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optContainer = document.getElementById('options-container');
+            optContainer.innerHTML = '';
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            q.opt.forEach((option, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = option;
+                btn.onclick = () => checkAnswer(idx);
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx) {
+            const q = quizData[currentQIdx];
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden');
+
+            if (selectedIdx === q.ans) {
+                buttons[selectedIdx].classList.add('correct');
+                playSound('correct');
+                currentUser.skor += 10;
+                currentUser.benar++;
+                feedback.className = 'feedback-box correct-bg';
+                feedback.innerText = "Jawaban Benar! (+10 Poin) - Luar biasa!";
+            } else {
+                buttons[selectedIdx].classList.add('wrong');
+                buttons[q.ans].classList.add('correct');
+                playSound('wrong');
+                currentUser.salah++;
+                feedback.className = 'feedback-box wrong-bg';
+                feedback.innerText = `Jawaban Salah! Edukasi: ${q.edu}`;
+            }
+
+            updateUserBadge();
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQIdx++;
+            if (currentQIdx < quizData.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('quiz-body').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            document.getElementById('final-score-text').innerText = currentUser.skor;
+            document.getElementById('badge-earned-text').innerText = `Badge Didapat: ${currentUser.level}`;
+
+            // Efek Confetti
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+
+            // Simpan data
+            leaderboardData.push({ nama: currentUser.nama, skor: currentUser.skor, level: currentUser.level });
+            adminUserData.push({
+                nama: currentUser.nama,
+                skor: currentUser.skor,
+                level: currentUser.level,
+                benar: currentUser.benar,
+                salah: currentUser.salah,
+                waktu: "1 Menit"
+            });
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-start').classList.remove('hidden');
+        }
+
+        // --- LEVEL DAN BADGE ---
+        function updateUserBadge() {
+            let score = currentUser.skor;
+            if (score >= 90) currentUser.level = "Duta Keselamatan Lalu Lintas";
+            else if (score >= 60) currentUser.level = "Pelopor Lalu Lintas";
+            else if (score >= 30) currentUser.level = "Pelopor Keselamatan";
+            else currentUser.level = "Pemula";
+
+            document.getElementById('player-level-tag').innerText = `Level: ${currentUser.level}`;
+            document.getElementById('player-score-tag').innerText = `Skor: ${currentUser.skor}`;
+        }
+
+        // --- GAME SIMULASI LALU LINTAS ---
+        const simScenarios = [
+            {
+                light: "red",
+                carPos: "20px",
+                pedestrian: false,
+                q: "Lampu Merah menyala terang di persimpangan. Tindakan Anda?",
+                opts: [
+                    { txt: "Berhenti tenang di belakang garis stop", correct: true, msg: "Hebat! Selalu berhenti di belakang garis stop demi keselamatan." },
+                    { txt: "Menerobos karena jalan sepi", correct: false, msg: "Peringatan! Menerobos lampu merah melanggar Pasal 287 LLAJ." }
+                ]
+            },
+            {
+                light: "green",
+                carPos: "150px",
+                pedestrian: true,
+                q: "Lampu Hijau, namun ada pejalan kaki sedang menyeberang di Zebra Cross. Tindakan Anda?",
+                opts: [
+                    { txt: "Memberikan kesempatan pejalan kaki menyeberang", correct: true, msg: "Tepat! Pejalan kaki di zebra cross adalah prioritas utama." },
+                    { txt: "Membunyikan klakson keras dan terus maju", correct: false, msg: "Salah! Pengendara wajib mengutamakan keselamatan pejalan kaki." }
+                ]
+            }
+        ];
+
+        let simIdx = 0;
+
+        function loadSimulationScenario() {
+            const sc = simScenarios[simIdx];
+            document.getElementById('sim-red').className = `light red ${sc.light === 'red' ? 'active' : ''}`;
+            document.getElementById('sim-yellow').className = `light yellow ${sc.light === 'yellow' ? 'active' : ''}`;
+            document.getElementById('sim-green').className = `light green ${sc.light === 'green' ? 'active' : ''}`;
+            
+            document.getElementById('sim-car').style.left = sc.carPos;
+            
+            const ped = document.getElementById('sim-pedestrian');
+            if (sc.pedestrian) ped.classList.remove('hidden');
+            else ped.classList.add('hidden');
+
+            document.getElementById('sim-question').innerText = sc.q;
+            
+            const optsBox = document.getElementById('sim-options-box');
+            optsBox.innerHTML = '';
+            document.getElementById('sim-feedback').classList.add('hidden');
+
+            sc.opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-secondary';
+                btn.innerText = opt.txt;
+                btn.onclick = () => {
+                    const fb = document.getElementById('sim-feedback');
+                    fb.classList.remove('hidden');
+                    fb.innerText = opt.msg;
+                    fb.className = `feedback-box ${opt.correct ? 'correct-bg' : 'wrong-bg'}`;
+                    if(opt.correct) {
+                        playSound('correct');
+                        document.getElementById('sim-car').style.left = '200px';
+                    } else {
+                        playSound('wrong');
+                    }
+                };
+                optsBox.appendChild(btn);
+            });
+        }
+
+        // --- LEADERBOARD & ADMIN DASHBOARD ---
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboard-tbody');
+            tbody.innerHTML = '';
+            
+            leaderboardData.sort((a, b) => b.skor - a.skor);
+
+            leaderboardData.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><b>#${index + 1}</b></td>
+                    <td>${item.nama}</td>
+                    <td><b>${item.skor}</b></td>
+                    <td><span class="badge">${item.level}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderAdminDashboard() {
+            const tbody = document.getElementById('admin-tbody');
+            tbody.innerHTML = '';
+
+            adminUserData.forEach(u => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><b>${u.nama}</b></td>
+                    <td>${u.skor}</td>
+                    <td>${u.level}</td>
+                    <td><span style="color:green; font-weight:bold;">${u.benar}</span></td>
+                    <td><span style="color:red; font-weight:bold;">${u.salah}</span></td>
+                    <td>${u.waktu}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- INISIALISASI ---
+        window.onload = () => {
+            // Pergantian Otomatis Lampu Lalu Lintas Beranda
+            setInterval(() => {
+                const lights = document.querySelectorAll('#home-traffic-light .light');
+                if (lights[0].classList.contains('active')) {
+                    lights[0].classList.remove('active');
+                    lights[2].classList.add('active'); // Merah ke Hijau
+                } else if (lights[2].classList.contains('active')) {
+                    lights[2].classList.remove('active');
+                    lights[1].classList.add('active'); // Hijau ke Kuning
+                } else {
+                    lights[1].classList.remove('active');
+                    lights[0].classList.add('active'); // Kuning ke Merah
+                }
+            }, 4000);
+        };
+    </script>
+</body>
+</html>
